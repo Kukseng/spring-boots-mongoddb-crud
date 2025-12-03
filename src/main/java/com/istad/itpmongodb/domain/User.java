@@ -11,12 +11,16 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Document("users")
+@Document(collection = "users")
 public class User {
     @Id
     private String id;
     private String name;
     private String email;
 //    private boolean isDeleted;
+    private String city;
+    private Integer age;
 
 }
+
+

@@ -1,11 +1,10 @@
 spring:
   application:
     name: itpmongodb
-  spring:
-    data:
   mongodb:
     host: localhost:27168
     username: istad
     password: qwerqwer
-    database: User
     authentication-database: admin
+    database: User
+

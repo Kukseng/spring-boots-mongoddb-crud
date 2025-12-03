@@ -36,4 +36,9 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+
+    def mockitoAgent = configurations.testRuntimeClasspath.find { it.name.contains('mockito-core') }
+    if (mockitoAgent) {
+        jvmArgs "-javaagent:${mockitoAgent.absolutePath}"
+    }
 }

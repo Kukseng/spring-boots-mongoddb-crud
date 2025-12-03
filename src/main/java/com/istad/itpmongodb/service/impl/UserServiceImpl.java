@@ -1,12 +1,18 @@
 package com.istad.itpmongodb.service.impl;
 
 import com.istad.itpmongodb.domain.User;
+import com.istad.itpmongodb.dto.FilterDto;
 import com.istad.itpmongodb.dto.UserReponse;
 import com.istad.itpmongodb.dto.UserUpdate;
+import com.istad.itpmongodb.filter.FilteringFactory;
 import com.istad.itpmongodb.mapper.UserMapper;
 import com.istad.itpmongodb.repository.UserRepository;
 import com.istad.itpmongodb.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,10 +27,24 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
 
     @Override
-    public List<UserReponse> findAll() {
-        List<User> users = userRepository.findAll();
-        return users.stream()
-                .map(userMapper::toUserReponse).toList();
+    public Page<UserReponse> filter(FilterDto filter, int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<User> filteredName = userRepository.findAllWithFilter(User.class,
+                FilteringFactory.parseFromParams(filter.filter(), User.class), pageable);
+
+        return filteredName.map(userMapper::toUserReponse);
+    }
+
+    @Override
+    public Page<UserReponse> findAll(int page, int size) {
+
+        Sort sort = Sort.by(Sort.Direction.DESC, "name");
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<User> users = userRepository.findAll(pageable);
+        return users
+                .map(userMapper::toUserReponse);
     }
 
     @Override

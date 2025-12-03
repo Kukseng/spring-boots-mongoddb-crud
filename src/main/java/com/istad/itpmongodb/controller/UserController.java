@@ -1,12 +1,14 @@
 package com.istad.itpmongodb.controller;
 
 import com.istad.itpmongodb.domain.User;
+import com.istad.itpmongodb.dto.FilterDto;
 import com.istad.itpmongodb.dto.UserReponse;
 import com.istad.itpmongodb.dto.UserUpdate;
 import com.istad.itpmongodb.repository.UserRepository;
 import com.istad.itpmongodb.service.UserService;
-import com.oracle.svm.core.annotate.Delete;
+//import com.oracle.svm.core.annotate.Delete;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,15 +22,25 @@ public class UserController {
 
     private final UserService userService;
 
+    @PostMapping("/filter")
+    public Page<UserReponse> filter(@RequestBody FilterDto filter, @RequestParam(required = false, defaultValue = "0") int page,
+                                    @RequestParam(required = false, defaultValue = "25") int size) {
+        return userService.filter(filter, page, size);
+    }
+
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<UserReponse> findAll() {
-        return userService.findAll();
+    public Page<UserReponse> findAll(
+            @RequestParam(required = false,defaultValue = "0" )int page,
+            @RequestParam(required = false,defaultValue = "20") int size
+    ) {
+        return userService.findAll(page,size);
     }
 
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public UserReponse findById(@PathVariable String id) {
+    public UserReponse findById(
+            @PathVariable String id) {
         return userService.findById(id);
     }
 
